@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokkai Mondai 55+ N2 - 問題IV Trường văn (Bài 1–4)</title>
+  <style>
+    :root {
+      --pink-dark: #c95679;
+      --pink-mid: #e28da7;
+      --pink-soft: #fff0f4;
+      --pink-border: #f3cdd9;
+      --text-main: #2f2327;
+      --text-sub: #7a5f68;
+      --ok-bg: #e8f8ee;
+      --ok-border: #2f9e5b;
+      --ok-text: #1c5c36;
+      --err-bg: #fdeaea;
+      --err-border: #d94848;
+      --err-text: #7d2323;
+      --reading-size: 17.5px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 228, 236, 0.95) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(248, 187, 208, 0.85) 0%, transparent 45%),
+        linear-gradient(135deg, #fde2e9 0%, #f8d4e0 50%, #f5e1ea 100%);
+      overflow-x: hidden;
+    }
+
+    .petal {
+      position: fixed;
+      top: -30px;
+      background: linear-gradient(135deg, #ffc2d4 0%, #ff9ebb 100%);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.75; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(55px); opacity: 0.15; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 26px;
+      padding: 26px 30px 30px;
+      box-shadow: 0 20px 50px rgba(201, 86, 121, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #f4d5df;
+      margin-bottom: 18px;
+    }
+
+    .brand-title { font-size: 20px; font-weight: 800; color: var(--pink-dark); display: flex; align-items: center; gap: 8px; }
+    .brand-sub { font-size: 13px; color: var(--text-sub); font-weight: 600; margin-top: 2px; }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .tool-btn { border: 1.5px solid var(--pink-border); background: var(--pink-soft); color: var(--pink-dark); font-weight: 700; font-size: 14px; padding: 7px 12px; border-radius: 10px; cursor: pointer; transition: all 0.18s; }
+    .tool-btn:hover { background: #ffe2ea; }
+
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+    @media (max-width: 640px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .tab-btn { border: none; border-radius: 14px; padding: 11px 8px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--pink-soft); color: var(--pink-dark); transition: all 0.2s; }
+    .tab-btn.active { background: var(--pink-dark); color: #fff; box-shadow: 0 6px 16px rgba(201, 86, 121, 0.28); }
+    .tab-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .intro-box { font-size: 15px; color: #5c3d47; background: #fff0f4; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; line-height: 1.6; }
+
+    .passage-card { background: #fff9fb; border: 1.5px solid var(--pink-border); border-left: 6px solid var(--pink-dark); border-radius: 18px; padding: 22px 24px; margin-bottom: 20px; }
+    .passage-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .badge { display: inline-block; background: var(--pink-dark); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .source-text { font-size: 13px; color: var(--text-sub); font-style: italic; }
+
+    .paragraph-block { margin-bottom: 14px; }
+    .paragraph-block:last-child { margin-bottom: 0; }
+    .jp-text { font-size: var(--reading-size); line-height: 1.9; color: #24191c; }
+
+    .vi-trans { display: none; margin-top: 8px; padding: 10px 14px; background: #fff0f4; border-radius: 10px; font-size: calc(var(--reading-size) - 2px); line-height: 1.6; color: #5d3e48; border-left: 3px solid var(--pink-mid); }
+    .vi-trans.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .notes-box { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #e7bdcc; font-size: 13.5px; color: var(--text-sub); line-height: 1.6; }
+
+    .question-card { background: #fff; border: 1.5px solid #f0d7e0; border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
+    .q-title { font-size: calc(var(--reading-size) - 0.5px); font-weight: 800; color: var(--pink-dark); margin-bottom: 4px; }
+    .q-vi { font-size: 14px; color: var(--text-sub); margin-bottom: 12px; display: none; }
+    .q-vi.show { display: block; }
+
+    .options-grid { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #ebd0da; background: #fff; font-size: calc(var(--reading-size) - 1.5px); line-height: 1.5; color: var(--text-main); cursor: pointer; transition: all 0.18s; display: flex; gap: 10px; align-items: flex-start; }
+    .opt-num { font-weight: 800; color: var(--pink-dark); min-width: 22px; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--pink-dark); background: #fff6f9; transform: translateY(-1px); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); font-weight: 700; }
+    .opt-btn.correct .opt-num { color: var(--ok-text); }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .opt-btn.wrong .opt-num { color: var(--err-text); }
+
+    .q-exp-box { display: none; margin-top: 10px; padding: 10px 14px; background: #fff9fb; border-left: 3px solid var(--pink-dark); border-radius: 8px; font-size: 14.5px; line-height: 1.6; color: #4b363d; }
+    .q-exp-box.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+    .toggle-btn { flex: 1; min-width: 170px; border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--pink-soft); color: var(--pink-dark); border: 1.5px solid var(--pink-border); transition: all 0.18s; }
+    .toggle-btn.active { background: var(--pink-dark); color: #fff; border-color: var(--pink-dark); }
+    .toggle-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .panel { display: none; background: #fff9fb; border: 1.5px dashed #e5b3c4; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; font-size: 15px; line-height: 1.65; }
+    .panel.show { display: block; animation: fadeIn 0.25s ease; }
+    .panel-title { font-size: 15px; font-weight: 800; color: var(--pink-dark); margin-bottom: 10px; }
+
+    table.vocab-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    table.vocab-table th, table.vocab-table td { padding: 9px 10px; border-bottom: 1px solid #f2d5df; text-align: left; }
+    table.vocab-table th { background: #ffe9f0; color: var(--pink-dark); font-weight: 800; }
+    .hv-tag { font-size: 12px; font-weight: 700; color: var(--pink-dark); background: #fff0f4; padding: 2px 7px; border-radius: 6px; }
+
+    .footer-nav { display: flex; justify-content: space-between; margin-top: 10px; gap: 10px; }
+    .nav-step-btn { border: none; background: var(--pink-dark); color: #fff; font-weight: 700; font-size: 14px; padding: 11px 20px; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+    .nav-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-step-btn:hover:not(:disabled) { background: #b44668; }
+
+    .finish-screen { display: none; text-align: center; padding: 40px 24px; background: #fff9fb; border: 1.5px solid var(--pink-border); border-radius: 22px; margin: 10px 0 18px; animation: fadeIn 0.35s ease; }
+    .finish-screen.show { display: block; }
+    .finish-icon { font-size: 60px; margin-bottom: 12px; }
+    .finish-title { font-size: 26px; font-weight: 800; color: var(--pink-dark); margin-bottom: 12px; }
+    .finish-score { display: inline-block; font-size: 19px; font-weight: 800; color: var(--ok-text); background: var(--ok-bg); border: 1.5px solid var(--ok-border); padding: 8px 22px; border-radius: 999px; margin-bottom: 16px; }
+    .finish-msg { font-size: 16px; color: var(--text-sub); line-height: 1.7; margin-bottom: 24px; }
+    .finish-btn { border: none; background: var(--pink-dark); color: #fff; font-size: 15px; font-weight: 700; padding: 13px 26px; border-radius: 14px; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 16px rgba(201, 86, 121, 0.25); }
+    .finish-btn:hover { background: #b44668; transform: translateY(-1px); }
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div>
+        <div class="brand-title">🌸 N2読解問題55+ — 問題IV 主張理解・長文 (Trường văn)</div>
+        <div class="brand-sub">Bài 1–4 • 12 câu hỏi trắc nghiệm</div>
+      </div>
+      <div class="toolbar">
+        <button class="tool-btn" onclick="changeFont(-1)" title="Giảm cỡ chữ">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)" title="Tăng cỡ chữ">A+</button>
+        <button class="tool-btn" onclick="resetCurrent()">Làm lại ↻</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs" id="navTabs"></div>
+    <div id="lessonContent"></div>
+
+    <div id="finishScreen" class="finish-screen">
+      <div class="finish-icon">🎉🌸🏆🌸🎉</div>
+      <div class="finish-title">Chúc mừng bạn đã hoàn thành!</div>
+      <div class="finish-score" id="finalScoreText">Kết quả: 0 / 12 câu đúng</div>
+      <p class="finish-msg">
+        Bạn đã hoàn thành <strong>問題IV — Bài 1–4</strong> của sách <em>N2読解問題55+</em>!<br />
+        Tiếp tục sang các bài tiếp theo (<strong>Bài 5–8</strong>) để hoàn tất phần Trường văn nhé! 🌸
+      </p>
+      <button class="finish-btn" onclick="restartAll()">Luyện tập lại từ đầu ↻</button>
+    </div>
+
+    <div class="footer-nav">
+      <button class="nav-step-btn" id="prevBtn" onclick="goStep(-1)">← Bài trước</button>
+      <button class="nav-step-btn" id="nextBtn" onclick="goStep(1)">Bài tiếp theo →</button>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+  {
+    "id": 1,
+    "title": "問題IV-1 (Bài 1)",
+    "source": "Dokkai Mondai 55+ N2 — 問題IV (trang 64–65)",
+    "docType": "主張理解・長文 (Trường văn)",
+    "intro": "次の文章を読んで、後の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Hãy đọc bài văn dưới đây rồi chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "paragraphs": [
+      {
+        "jp": "日本ほど木がたくさん植えられている緑豊かな国はめったにない。私は森林を見るたびに地球の温暖化防止に役立っているのだから木は切らないほうがいいと考えていた。しかし古い木は炭酸ガスの吸収率が低いそうだ。だから古い木を切って新たに木を植える必要がある。1995年には日本の森林は若かったが今のままでは将来炭酸ガスがまったく吸収されなくなる恐れもあるそうだ。",
+        "vi": "Hiếm có đất nước nào xanh tươi và trồng nhiều cây như Nhật Bản. Mỗi khi nhìn những cánh rừng, tôi từng nghĩ vì chúng giúp ích cho việc ngăn chặn nóng lên toàn cầu nên tốt hơn hết là không nên chặt cây. Thế nhưng nghe nói cây già có tỷ lệ hấp thụ khí CO₂ thấp. Vì vậy cần phải chặt bỏ cây già và trồng cây mới. Năm 1995 rừng Nhật Bản còn trẻ, nhưng cứ để nguyên như hiện nay thì tương lai có nguy cơ sẽ chẳng còn hấp thụ được chút CO₂ nào nữa."
+      },
+      {
+        "jp": "木で家を造ると木の中の炭酸ガスがそのまま残る。だからなるべく日本の木を使って家を建てまた新しい木を植えることが望ましい。当然家も長持ちさせたほうがいいし家を壊すときにその木が再利用できれば炭酸ガスを出さず地球環境のためになる。",
+        "vi": "Khi làm nhà bằng gỗ, lượng CO₂ trong gỗ sẽ được giữ nguyên ở đó. Vì thế nên cố gắng dùng gỗ Nhật Bản để xây nhà và trồng lại cây mới. Đương nhiên cũng nên giữ ngôi nhà bền lâu, và khi phá dỡ nhà nếu có thể tái sử dụng lượng gỗ đó thì sẽ không thải CO₂ ra ngoài, rất tốt cho môi trường Trái Đất."
+      },
+      {
+        "jp": "日本の林業は外国の安い木材の輸入拡大によってすっかり衰えてしまった。1960年には86.7%もあった木材の自給率が1970年には45.0%になり1995年以後は20%前後に落ち込んでいる。値段だけではなく日本の木は水分が多いので外国産に比べて変形しやすく、使いにくいそうだ。また他の問題もある。木材の値段が下がるにつれて山で働くのは年寄りばかりになってしまった。木を育てるためには（注1）間伐が必要だが、日本の山は手入れする人が減って荒れている。",
+        "vi": "Ngành lâm nghiệp Nhật Bản đã suy yếu hẳn do việc mở rộng nhập khẩu gỗ giá rẻ từ nước ngoài. Tỷ lệ tự cung tự cấp gỗ từng đạt 86,7% vào năm 1960, đến năm 1970 giảm còn 45,0%, và từ sau 1995 rơi xuống khoảng 20%. Không chỉ về giá cả, gỗ Nhật chứa nhiều nước nên so với gỗ ngoại dễ bị biến dạng và khó sử dụng. Ngoài ra còn vấn đề khác: khi giá gỗ giảm, trên núi chỉ còn toàn người già làm việc. Để nuôi dưỡng cây rừng thì cần phải tỉa thưa (chú 1), nhưng núi rừng Nhật Bản lại ngày càng ít người chăm sóc nên đang trở nên hoang phế."
+      },
+      {
+        "jp": "木材を使用するときは変形を防ぐために乾燥させなければならない。普通は3ヶ月以上かけて自然乾燥させる。当然時間もお金もかかる。最近流行している人工乾燥の場合はいろいろなやり方がある。中でも100度ぐらいの高温で2・3日で乾燥させる方法がよく使われているそうだ。しかし高温で乾燥させると割れたり、木材に含まれる油分が失われたりするので強くてよい木材にすることが難しいそうだ。またそのために使われる燃料費もばかにならない。",
+        "vi": "Khi sử dụng gỗ cần phải sấy khô để chống biến dạng. Thông thường sẽ phơi khô tự nhiên mất hơn 3 tháng, đương nhiên tốn cả thời gian lẫn tiền bạc. Với phương pháp sấy nhân tạo phổ biến gần đây có nhiều cách làm, trong đó hay dùng nhất là sấy ở nhiệt độ cao khoảng 100°C trong 2~3 ngày. Tuy nhiên nếu sấy nhiệt độ cao, gỗ dễ bị nứt hoặc mất đi lượng dầu tự nhiên nên khó tạo ra loại gỗ chắc khỏe, chất lượng tốt. Hơn nữa chi phí nhiên liệu cho việc đó cũng không hề nhỏ."
+      },
+      {
+        "jp": "最近ある会社が低温乾燥装置を開発した。45度で1週間かけて水分が10%ぐらいになるまで乾燥させる。すると変色もしないし油分も逃げないので強い良質の材木ができるのだそうだ。燃料費も低く抑えられるので今見学者が後を絶たないそうだ。ちょっと日本の林業に（注2）薄日が射してきたような気がする。この装置をおおいに利用して地球の温暖化防止のためにもっと日本の木を使うようにしてほしい。",
+        "vi": "Gần đây một công ty đã phát triển thiết bị sấy nhiệt độ thấp: sấy ở 45°C trong 1 tuần cho đến khi độ ẩm còn khoảng 10%. Kết quả là gỗ không bị đổi màu, lượng dầu không bị thất thoát nên tạo ra được loại gỗ chắc khỏe, chất lượng cao. Chi phí nhiên liệu cũng giữ ở mức thấp nên hiện nay khách tham quan kéo đến không ngớt. Tôi có cảm giác như ánh nắng yếu (chú 2) đã bắt đầu chiếu rọi vào ngành lâm nghiệp Nhật Bản. Mong rằng mọi người sẽ tận dụng tối đa thiết bị này để dùng gỗ Nhật nhiều hơn nhằm ngăn chặn nóng lên toàn cầu."
+      }
+    ],
+    "notes": [
+      "（注1）間伐（かんばつ）：木がよく育つように適当な間を空けて木を切ること (tỉa thưa cây để rừng phát triển tốt)",
+      "（注2）薄日（うすび）：雲を通してさす弱い太陽の光 (ánh nắng yếu xuyên qua mây — ẩn dụ cho tia hy vọng mới)"
+    ],
+    "questions": [
+      {
+        "q": "問1 なぜ木は切ったほうがいいのか。",
+        "q_vi": "Câu 1: Tại sao lại nên chặt cây?",
+        "options": [
+          "切らないとお金にならないから",
+          "新しい木を植えたほうがいいから",
+          "切らないと倒れてしまうから",
+          "森林はもう役に立たないから"
+        ],
+        "correctIndex": 1,
+        "explanation": "<strong>Đáp án 2 đúng:</strong> Đoạn 1 nêu rõ: <strong>「古い木は炭酸ガスの吸収率が低いそうだ。だから古い木を切って新たに木を植える必要がある。」</strong> (Vì cây già hấp thụ CO₂ kém nên cần chặt để trồng cây mới)."
+      },
+      {
+        "q": "問2 著者はどんな乾燥方法がいいと言っているか。",
+        "q_vi": "Câu 2: Tác giả nói phương pháp sấy khô nào là tốt?",
+        "options": [
+          "高温で2・3日で乾燥させる。",
+          "自然のまま3ヶ月ぐらい置いておく。",
+          "45度で1週間ぐらい乾燥させる。",
+          "60度ぐらいで2週間乾燥する。"
+        ],
+        "correctIndex": 2,
+        "explanation": "<strong>Đáp án 3 đúng:</strong> Đoạn 5 khen ngợi thiết bị sấy nhiệt độ thấp: <strong>「45度で1週間かけて水分が10%ぐらいになるまで乾燥させる。」</strong> (giúp gỗ bền, không đổi màu, giữ dầu, tiết kiệm nhiên liệu)."
+      },
+      {
+        "q": "問3 日本の林業の一番の問題点は何か。",
+        "q_vi": "Câu 3: Vấn đề lớn nhất của ngành lâm nghiệp Nhật Bản là gì?",
+        "options": [
+          "働く人が老人だけになった。",
+          "乾燥機が高すぎて買えない。",
+          "木の質がだんだん悪くなる。",
+          "輸入材が安いので売れない。"
+        ],
+        "correctIndex": 3,
+        "explanation": "<strong>Đáp án 4 đúng:</strong> Đoạn 3 chỉ rõ nguyên nhân gốc rễ khiến lâm nghiệp Nhật suy yếu: <strong>「日本の林業は外国の安い木材の輸入拡大によってすっかり衰えてしまった。」</strong> (gỗ nhập khẩu giá rẻ tràn vào khiến gỗ nội địa không bán được)."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "吸収率",
+        "hira": "きゅうしゅうりつ",
+        "hv": "HẤP THU SUẤT",
+        "meaning": "tỷ lệ hấp thụ"
+      },
+      {
+        "word": "再利用",
+        "hira": "さいりよう",
+        "hv": "TÁI LỢI DỤNG",
+        "meaning": "tái sử dụng"
+      },
+      {
+        "word": "衰える",
+        "hira": "おとろえる",
+        "hv": "SUY",
+        "meaning": "suy yếu, suy tàn"
+      },
+      {
+        "word": "自給率",
+        "hira": "じきゅうりつ",
+        "hv": "TỰ CẤP SUẤT",
+        "meaning": "tỷ lệ tự cung tự cấp"
+      },
+      {
+        "word": "変形する",
+        "hira": "へんけいする",
+        "hv": "BIẾN HÌNH",
+        "meaning": "biến dạng, cong vênh"
+      },
+      {
+        "word": "間伐",
+        "hira": "かんばつ",
+        "hv": "GIAN PHẠT",
+        "meaning": "tỉa thưa cây rừng"
+      },
+      {
+        "word": "燃料費",
+        "hira": "ねんりょうひ",
+        "hv": "NHIÊN LIỆU PHÍ",
+        "meaning": "chi phí nhiên liệu"
+      },
+      {
+        "word": "後を絶たない",
+        "hira": "あとをたたない",
+        "hv": "HẬU TUYỆT",
+        "meaning": "không ngớt, kéo đến liên tục"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "問題IV-2 (Bài 2)",
+    "source": "Dokkai Mondai 55+ N2 — 問題IV (trang 66–67)",
+    "docType": "主張理解・長文 (Trường văn)",
+    "intro": "次の文章を読んで、後の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Hãy đọc bài văn dưới đây rồi chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "paragraphs": [
+      {
+        "jp": "「奇跡のリンゴ」は無農薬の上に無肥料である。「奇跡」というのは普通では起こらないという意味だ。無農薬の米や野菜を作るには大変な努力が必要だそうで、完全な無農薬の作物を作ることはほとんど不可能に近いそうだ。ましてリンゴは決して無農薬では作れないと言われていた。ところがそれに挑戦した1人の日本人がいた。木村秋則さんと言う。彼は書き留めた資料が箱いっぱいになるほど研究熱心だった。虫を殺すためにも毎年様々な工夫をした。酢をまいたこともあった。しかしその全てが無駄であった。いくらやってもリンゴが実らなかったのだ。リンゴが収穫できないので無収入になり出稼ぎに出たこともあったそうだ。当然家族の生活はどん底だった。周りからは馬鹿だとか迷惑だとか言われ、親類からもあきらめろと言われた。そんな苦しい生活の中で家族だけが彼を支えてくれた。しかしいくら工夫してもリンゴはできなかった。絶望の中で偶然森の土が自分の畑の土と全然違って柔らかく、木々が生き生きしていることに気づいた。そこで森の土を調べて同じような土を作ろうと、雑草も生えたまま、自然のままにした。すると畑の土に（注）微生物が住むようになって、土が柔らかくなり、森と同じようになった。そして翌年とうとうリンゴが実をつけたのだ。",
+        "vi": "'Quả táo thần kỳ' không những không thuốc trừ sâu mà còn không phân bón. 'Thần kỳ' nghĩa là điều bình thường không thể xảy ra. Để trồng lúa hay rau sạch không thuốc trừ sâu cần nỗ lực rất lớn, và gần như không thể trồng nông sản sạch hoàn toàn. Huống hồ táo lại được cho là tuyệt đối không thể trồng mà không có thuốc trừ sâu. Thế nhưng đã có một người Nhật thách thức điều đó — ông Akinori Kimura. Ông nghiên cứu say mê đến mức tài liệu ghi chép đầy cả một thùng. Năm nào ông cũng tìm đủ cách để diệt sâu, thậm chí từng phun cả giấm. Nhưng tất cả đều vô ích, cố gắng thế nào táo cũng chẳng ra quả. Không thu hoạch được nên không có thu nhập, có lúc ông phải đi làm ăn xa. Cuộc sống gia đình rơi xuống đáy vực. Xung quanh chửi ông là đồ ngốc, gây phiền phức, họ hàng cũng khuyên bỏ cuộc. Trong hoàn cảnh khốn cùng ấy chỉ có gia đình luôn ủng hộ ông. Trong lúc tuyệt vọng, ông tình cờ nhận ra đất trong rừng khác hẳn đất vườn mình — mềm xốp và cây cối xanh tươi đầy sức sống. Thế là ông nghiên cứu đất rừng và cố tạo ra loại đất tương tự bằng cách để cỏ dại mọc tự nhiên. Quả nhiên, vi sinh vật (chú thích) bắt đầu sinh sống trong đất vườn, khiến đất mềm ra giống như đất rừng. Và năm sau, cuối cùng cây táo cũng đã kết trái."
+      },
+      {
+        "jp": "彼のリンゴは味が濃いそうだ。リンゴは切ると直ぐに色が変わる。しかし彼のリンゴの色はそのまま変わらないそうだ。さらに腐らないとさえ言われている。だから当然その人気は高く販売されるやいなやわずか10分ほどで売り切れてしまうそうだ。誰もが買えるわけではない。もし抽選に当たれば買うことができる。1個300円。ほかのリンゴに比べて決して高くない。もっと高くても買う人は大勢いると思うのだが彼は決して高く売ろうとはしないそうだ。こんなところも彼の魅力の1つなのかもしれない。今ではリンゴ作りの他に農業指導や講演会、本の出版などで忙しく過ごしているそうだ。",
+        "vi": "Nghe nói táo của ông có vị rất đậm đà. Táo thường cắt ra là đổi màu ngay, nhưng táo của ông giữ nguyên màu không đổi, thậm chí còn được đồn là không bị thối. Vì thế đương nhiên độ nổi tiếng rất cao, hễ mở bán là chỉ trong khoảng 10 phút đã cháy hàng. Không phải ai cũng mua được, phải trúng bốc thăm mới mua được. Giá 300 yên/quả, so với táo khác không hề đắt. Tôi nghĩ dù bán đắt hơn vẫn có rất nhiều người mua nhưng ông nhất quyết không bán giá cao. Có lẽ điểm này cũng là một trong những sức hút của ông. Hiện nay ngoài việc trồng táo, ông còn bận rộn với việc hướng dẫn nông nghiệp, diễn thuyết và xuất bản sách."
+      },
+      {
+        "jp": "私たちは彼が経験した信じられないほどの貧乏生活や、数え切れないほどの工夫や努力、挑戦し続ける強い気持ち、そして最後に訪れた成功などに心を引かれずにはいられない。そしてそれを他の人に知らせたくなる。私も彼の話を書いているからにはその1人であることを認めざるを得ない。",
+        "vi": "Chúng ta không thể không bị thu hút bởi cuộc sống nghèo khổ khó tin mà ông đã trải qua, vô số sáng kiến và nỗ lực, ý chí kiên cường không bỏ cuộc và thành công đến sau cùng. Và ta muốn kể điều đó cho người khác biết. Tôi cũng đang viết câu chuyện về ông nên không thể không thừa nhận mình cũng là một trong số những người như vậy."
+      }
+    ],
+    "notes": [
+      "（注）微生物（びせいぶつ）：目に見えないほど小さい生物 (vi sinh vật: sinh vật nhỏ đến mức không thấy bằng mắt thường)"
+    ],
+    "questions": [
+      {
+        "q": "問1 「奇跡のリンゴ」とはどんなリンゴか。",
+        "q_vi": "Câu 1: 'Quả táo thần kỳ' là loại táo như thế nào?",
+        "options": [
+          "今、一番人気があるリンゴ",
+          "腐るのに時間がかかるリンゴ",
+          "他のリンゴよりおいしいリンゴ",
+          "農薬や肥料を使っていないリンゴ"
+        ],
+        "correctIndex": 3,
+        "explanation": "<strong>Đáp án 4 đúng:</strong> Ngay câu đầu bài nêu định nghĩa: <strong>「『奇跡のリンゴ』は無農薬の上に無肥料である。」</strong> (không thuốc trừ sâu và không phân bón)."
+      },
+      {
+        "q": "問2 「奇跡のリンゴ」を生んだ土はどんな土か。",
+        "q_vi": "Câu 2: Loại đất đã sinh ra 'quả táo thần kỳ' là loại đất như thế nào?",
+        "options": [
+          "森と同じような土",
+          "畑の土を調べて作った土",
+          "8年かけて微生物が住めるようにした土",
+          "森から運んできた土"
+        ],
+        "correctIndex": 0,
+        "explanation": "<strong>Đáp án 1 đúng:</strong> Ông木村 để cỏ dại mọc tự nhiên, giúp vi sinh vật quay lại sinh sống khiến đất vườn trở nên mềm xốp <strong>giống như đất rừng (森と同じような土)</strong>."
+      },
+      {
+        "q": "問3 「奇跡のリンゴ」の話を聞いた後の著者の気持ちはどれか。",
+        "q_vi": "Câu 3: Cảm xúc của tác giả sau khi nghe câu chuyện 'Quả táo thần kỳ' là gì?",
+        "options": [
+          "奇跡のリンゴの話は信じられない話だ。",
+          "奇跡のリンゴの話を広めたい。",
+          "奇跡のリンゴが買えるのは奇跡だ。",
+          "奇跡のリンゴを食べてみたい。"
+        ],
+        "correctIndex": 1,
+        "explanation": "<strong>Đáp án 2 đúng:</strong> Đoạn cuối bài viết rõ: <strong>「そしてそれを他の人に知らせたくなる。私も彼の話を書いているからにはその1人であることを認めざるを得ない。」</strong> (muốn lan tỏa câu chuyện này đến mọi người)."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "無農薬・無肥料",
+        "hira": "むのうやく・むひりょう",
+        "hv": "VÔ NÔNG DƯỢC・VÔ PHÌ LIỆU",
+        "meaning": "không thuốc trừ sâu, không phân bón"
+      },
+      {
+        "word": "まして",
+        "hira": "まして",
+        "hv": "",
+        "meaning": "huống hồ là, càng không thể"
+      },
+      {
+        "word": "出稼ぎ",
+        "hira": "でかせぎ",
+        "hv": "XUẤT GIÁ",
+        "meaning": "đi làm ăn xa"
+      },
+      {
+        "word": "どん底",
+        "hira": "どんぞこ",
+        "hv": "ĐỂ",
+        "meaning": "đáy vực, khốn cùng"
+      },
+      {
+        "word": "絶望",
+        "hira": "ぜつぼう",
+        "hv": "TUYỆT VỌNG",
+        "meaning": "tuyệt vọng"
+      },
+      {
+        "word": "販売されるやいなや",
+        "hira": "はんばいされるやいなや",
+        "hv": "PHIẾN MẠI",
+        "meaning": "ngay khi vừa được bán ra"
+      },
+      {
+        "word": "心を引かれる",
+        "hira": "こころをひかれる",
+        "hv": "TÂM DẪN",
+        "meaning": "bị thu hút, cảm động"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "問題IV-3 (Bài 3)",
+    "source": "Dokkai Mondai 55+ N2 — 問題IV (trang 68–69)",
+    "docType": "主張理解・長文 (Trường văn)",
+    "intro": "次の文章を読んで、後の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Hãy đọc bài văn dưới đây rồi chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "paragraphs": [
+      {
+        "jp": "昔ながらの古い商店街に客が来なくなっています。人口減少や車社会になり郊外の大型店に客を取られたからです。閉店した店が多い商店街は店のシャッターが下りたままなのでシャッター通りと呼ばれています。",
+        "vi": "Các khu phố mua sắm cũ kiểu xưa đang vắng bóng khách. Là do dân số giảm và xã hội ô tô phát triển khiến khách bị các trung tâm thương mại lớn ở ngoại ô hút hết. Khu phố nào có nhiều cửa hàng đóng cửa, cửa cuốn kéo xuống suốt được gọi là 'phố cửa cuốn' (shutter-dori)."
+      },
+      {
+        "jp": "このままではいけないとユニークな商店街を作ったところがあります。ある商店街は空いた店を利用して無料で健康相談、料理教室、子育て相談、そろばん教室、英会話教室などを行っています。少しでも人を呼び込もうというのです。努力の結果今では客が次第に増えてきたそうです。",
+        "vi": "Nghĩ rằng cứ thế này không ổn nên có nơi đã tạo ra những khu phố mua sắm độc đáo. Một khu phố tận dụng các cửa hàng trống để tổ chức miễn phí tư vấn sức khỏe, lớp nấu ăn, tư vấn nuôi dạy con, lớp bàn tính, lớp tiếng Anh giao tiếp... Họ muốn thu hút dù chỉ một chút người qua lại. Kết quả của nỗ lực đó là nay khách hàng đã tăng dần."
+      },
+      {
+        "jp": "またある商店街は30年間も続いた不況を、懐かしい昭和の町並みを復元することで克服しました。最高でも2万人だった客が今では30万人にも増えました。地域の人ばかりではなく多くの観光客が訪れるようになったからです。都会から若者も戻ってきて町はますますにぎやかになりました。",
+        "vi": "Lại có khu phố vượt qua suy thoái kéo dài 30 năm bằng cách phục dựng dãy phố hoài cổ thời Showa. Lượng khách cao nhất từng chỉ 20.000 người nay đã tăng lên tới 300.000 người, vì không chỉ người dân địa phương mà còn nhiều khách du lịch tìm đến. Giới trẻ từ thành phố cũng quay về khiến thị trấn ngày càng nhộn nhịp."
+      },
+      {
+        "jp": "また占いを取り入れた楽しい商店街もあります。ある時商店街が占い師21人を呼びました。その行事に予想を上回る多くの女性客が集まり、マスコミにも取り上げられました。そこでこれを街の再生に使おうと占い館を作って毎日占いができるようにしました。また第4金曜日には占い師を約30人呼んで商店街の道路上で占いをさせました。店にも占いと商売を結び付けるように協力してもらいました。例えばある居酒屋は割り箸で運試しをして当たった人にはビールを1杯サービスしています。眼鏡店では当たった人に10%の割引をしています。肉屋も占い（注）大吉コロッケを売り出しました。すると真剣に運命を占ってほしい人も遊びでちょっと運命を見てほしい人も次々と訪れるようになりました。",
+        "vi": "Ngoài ra còn có khu phố vui nhộn đưa cả bói toán vào. Có lần khu phố mời 21 thầy bói đến. Sự kiện đó thu hút lượng khách nữ vượt xa dự đoán và được báo chí đưa tin. Thế là họ quyết định dùng điều này để tái thiết thị trấn bằng cách lập nhà bói để ngày nào cũng xem bói được. Hơn nữa vào thứ Sáu thứ 4 hằng tháng, họ mời khoảng 30 thầy bói ra ngồi xem ngay trên đường phố mua sắm. Các cửa tiệm cũng hợp tác gắn kết bói toán với kinh doanh: chẳng hạn quán nhậu cho bốc thăm bằng đũa dùng một lần, trúng sẽ tặng 1 cốc bia; tiệm kính mắt giảm 10% cho người trúng; tiệm thịt bán món bánh khoai chiên 'Đại cát' (chú thích). Thế là cả người muốn xem vận mệnh nghiêm túc lẫn người xem cho vui đều lần lượt tìm đến."
+      },
+      {
+        "jp": "これらの例を見ると、どの商店街にもアイディアがあることがわかります。また地域だけに留まらず広く人を呼び込める商店街を作っています。お客が来なくて困っている全国の商店街もみんなでいいアイディアを出し合って地域の特色を出した魅力ある商店街を作ってほしいものです。",
+        "vi": "Nhìn những ví dụ này có thể thấy khu phố nào cũng có ý tưởng hay, và đều xây dựng được không gian thu hút đông đảo mọi người chứ không chỉ riêng dân địa phương. Tôi mong rằng các khu phố mua sắm trên cả nước đang gặp khó khăn vì vắng khách cũng hãy cùng nhau đưa ra ý tưởng tốt để tạo nên những khu phố hấp dẫn mang đậm bản sắc địa phương."
+      }
+    ],
+    "notes": [
+      "（注）大吉（だいきち）：最も運がいい (đại cát — vận may tốt nhất trong quẻ bói)"
+    ],
+    "questions": [
+      {
+        "q": "問1 日本全国の商店街は今どんな状況か。",
+        "q_vi": "Câu 1: Tình hình hiện tại của các khu phố mua sắm trên toàn Nhật Bản là gì?",
+        "options": [
+          "客が増加している商店街は1つか2つである。",
+          "シャッター商店街ばかりになった。",
+          "町の人からアイディアを募集している。",
+          "まだ少ないがアイディアがある商店街も出てきた。"
+        ],
+        "correctIndex": 3,
+        "explanation": "<strong>Đáp án 4 đúng:</strong> Dù nhiều nơi gặp tình trạng vắng khách (シャッター通り), nhưng đã xuất hiện một số khu phố mua sắm có ý tưởng độc đáo và hồi sinh thành công."
+      },
+      {
+        "q": "問2 占い商店街でしていることはどれか。",
+        "q_vi": "Câu 2: Điều nào đang được thực hiện tại khu phố mua sắm bói toán?",
+        "options": [
+          "何曜日に行っても占ってもらえる。",
+          "眼鏡屋ではくじで眼鏡を選ぶ。",
+          "毎日30人の占い師に占ってもらえる。",
+          "店の人が占いを教えてくれる。"
+        ],
+        "correctIndex": 0,
+        "explanation": "<strong>Đáp án 1 đúng:</strong> Đoạn 4 viết rõ: <strong>「占い館を作って毎日占いができるようにしました。」</strong> (Xây nhà bói để ngày nào cũng xem bói được). Còn 30 thầy bói chỉ ra đường vào thứ Sáu thứ 4 hằng tháng."
+      },
+      {
+        "q": "問3 これらの商店街が成功した一番の理由は何か。",
+        "q_vi": "Câu 3: Lý do lớn nhất giúp các khu phố mua sắm này thành công là gì?",
+        "options": [
+          "商店街の人が協力したから",
+          "魅力的な特色があるから",
+          "商店街が古かったから",
+          "無料のサービスを増やしたから"
+        ],
+        "correctIndex": 1,
+        "explanation": "<strong>Đáp án 2 đúng:</strong> Câu cuối bài đúc kết: <strong>「地域の特色を出した魅力ある商店街を作ってほしい」</strong> (Có nét đặc trưng riêng đầy hấp dẫn)."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "郊外",
+        "hira": "こうがい",
+        "hv": "GIAO NGOẠI",
+        "meaning": "vùng ngoại ô"
+      },
+      {
+        "word": "復元する",
+        "hira": "ふくげんする",
+        "hv": "PHỤC NGUYÊN",
+        "meaning": "phục dựng lại nguyên trạng"
+      },
+      {
+        "word": "克服する",
+        "hira": "こくふくする",
+        "hv": "KHẮC PHỤC",
+        "meaning": "khắc phục, vượt qua"
+      },
+      {
+        "word": "占い師",
+        "hira": "うらないし",
+        "hv": "CHIÊM SƯ",
+        "meaning": "thầy bói"
+      },
+      {
+        "word": "運試し",
+        "hira": "うんだめし",
+        "hv": "VẬN THÍ",
+        "meaning": "thử vận may"
+      },
+      {
+        "word": "特色",
+        "hira": "とくしょく",
+        "hv": "ĐẶC SẮC",
+        "meaning": "nét đặc trưng riêng"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "問題IV-4 (Bài 4)",
+    "source": "Dokkai Mondai 55+ N2 — 問題IV (trang 70–71)",
+    "docType": "主張理解・長文 (Trường văn)",
+    "intro": "次の文章を読んで、後の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Hãy đọc bài văn dưới đây rồi chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "paragraphs": [
+      {
+        "jp": "世界のガン死亡者は増加の一途をたどりまもなく1位になると予測される。ガンの治療法は手術・（注1）抗ガン剤・放射線などだが、この全てが体に大きな負担を与える。ガンが消えたり小さくなったりしても体が弱ってしまうという問題が残る。現在（注2）ガンワクチンの研究が進められているが、ワクチン治療はそれが避けられる。ワクチンを注射するだけだから、入院の必要もないし副作用もない。患者は今まで通りの生活を続けながら治療を受けることができる。",
+        "vi": "Số người tử vong do ung thư trên thế giới đang tăng không ngừng và được dự đoán sắp đứng vị trí số 1. Các phương pháp điều trị ung thư gồm phẫu thuật, thuốc chống ung thư (chú 1), xạ trị..., nhưng tất cả đều gây gánh nặng lớn cho cơ thể. Dù khối u có biến mất hay nhỏ đi thì cơ thể vẫn bị suy yếu. Hiện nay việc nghiên cứu vắc-xin ung thư (chú 2) đang được đẩy mạnh, và điều trị bằng vắc-xin có thể tránh được nhược điểm đó. Vì chỉ cần tiêm vắc-xin nên không cần nhập viện, cũng không có tác dụng phụ. Bệnh nhân có thể vừa duy trì sinh hoạt bình thường vừa tiếp nhận điều trị."
+      },
+      {
+        "jp": "ガンは何かの原因で自分の細胞が変化してできる。私たちは病気を治す（注3）リンパ球を持っている。リンパ球は外部から異物が侵入すると直ぐに攻撃を開始する。しかしガン細胞は異物だが攻撃されない。リンパ球はガン細胞を敵だと認識できない。自分の細胞が変化して生まれた物だからだ。ガン細胞には（注4）ペプチドという物が付いているそうだ。そこで体にペプチドを注射するとリンパ球はペプチドを異物だと認識して攻撃を始める。当然ペプチドが付いているガン細胞も攻撃する。敵だと認識するからだ。日本の研究ではワクチンを注射した20%の人のガンが小さくなり、40%の人のガンが同じ大きさに留まっていたそうだ。しかも実験の参加者は全員助からないと言われていた人ばかりだったから、初期の人ならもっと効果があるだろう。",
+        "vi": "Ung thư hình thành khi tế bào của chính mình biến đổi vì một nguyên nhân nào đó. Chúng ta có tế bào bạch huyết/lympho (chú 3) giúp chữa bệnh. Tế bào lympho sẽ lập tức tấn công khi dị vật từ bên ngoài xâm nhập. Thế nhưng tế bào ung thư dù là dị vật lại không bị tấn công vì lympho không nhận ra nó là kẻ thù — bởi nó sinh ra từ chính tế bào của mình. Nghe nói trên tế bào ung thư có gắn một chất gọi là peptide (chú 4). Vì thế nếu tiêm peptide vào cơ thể, tế bào lympho sẽ nhận diện peptide là dị vật và bắt đầu tấn công. Đương nhiên nó cũng tấn công luôn cả tế bào ung thư có gắn peptide. Nghiên cứu tại Nhật cho thấy sau khi tiêm vắc-xin, 20% bệnh nhân có khối u nhỏ lại, 40% giữ nguyên kích thước. Hơn nữa người tham gia thử nghiệm đều là những ca từng bị kết luận không cứu được, nên nếu là giai đoạn đầu hẳn hiệu quả còn cao hơn nữa."
+      },
+      {
+        "jp": "しかし日本でワクチンの研究がなかなか進んでいないのも現実だ。ガンはできる場所によってペプチドの形が違うから全てのガンワクチンを作るためにはばくだいな研究費が必要になる。アメリカでは研究費を年間5千億円以上使える。市民の寄付も相当の金額になるそうだ。一方日本は数百億円に過ぎない。きっとアメリカが先に作るだろう。日本はそれを使えばいいという意見が出てくるだろう。しかしそれを日本で使うためにはまた様々な試験をして国の許可を得なければならないから時間がかかる。さらに問題なのはそのワクチンが日本人を含めたアジア人には効かない恐れがあることだ。人種によって効かない場合があるからだ。だからどうしても日本であるいはアジアで開発する必要がある。国には研究のための費用をもっと負担してもらいたい。ワクチンが開発できれば多くの人の命が助かり、増加している医療費の削減にもつながる。さらに新薬を輸出することでばくだいな利益がもたらされる。国にとっても悪い話ではないはずだ。",
+        "vi": "Tuy nhiên thực tế là nghiên cứu vắc-xin ở Nhật tiến triển rất chậm. Tùy vị trí hình thành ung thư mà hình dạng peptide khác nhau nên để chế tạo đủ mọi loại vắc-xin cần kinh phí nghiên cứu khổng lồ. Ở Mỹ mỗi năm có thể chi hơn 500 tỷ yên cho nghiên cứu, tiền quyên góp của người dân cũng rất lớn. Trong khi đó Nhật Bản chỉ có vài chục tỷ yên. Chắc chắn Mỹ sẽ làm ra trước, và sẽ có ý kiến bảo Nhật cứ dùng của Mỹ là được. Nhưng để dùng tại Nhật lại phải qua đủ loại thử nghiệm xin cấp phép của nhà nước nên rất tốn thời gian. Đáng ngại hơn nữa là vắc-xin đó có nguy cơ không có tác dụng với người châu Á, bao gồm cả người Nhật, vì hiệu quả tùy thuộc vào chủng tộc. Vì vậy nhất định phải tự phát triển tại Nhật hoặc châu Á. Tôi mong nhà nước hãy gánh vác nhiều chi phí nghiên cứu hơn. Nếu phát triển thành công, nhiều mạng người sẽ được cứu sống, góp phần giảm chi phí y tế đang tăng. Hơn nữa xuất khẩu thuốc mới còn mang lại lợi nhuận khổng lồ. Với nhà nước cũng chẳng phải chuyện thiệt gì."
+      }
+    ],
+    "notes": [
+      "（注1）抗ガン剤：ガンの化学治療に使われる薬 (thuốc chống ung thư)",
+      "（注2）ガンワクチン：ガンの予防や治療に使われる薬 (vắc-xin ung thư)",
+      "（注3）リンパ球：病気を予防したり治したりする役目を持つ細胞 (tế bào lympho)",
+      "（注4）ペプチド：タンパク質の一種 (peptide: một loại protein)"
+    ],
+    "questions": [
+      {
+        "q": "問1 ガン治療について述べているので正しいのはどれか。",
+        "q_vi": "Câu 1: Câu nào nêu đúng về việc điều trị ung thư?",
+        "options": [
+          "ガンワクチンはほかの治療方法と違って体に負担をかけない。",
+          "現在治らないようなガンにはワクチン治療が取り入れられている。",
+          "ガン細胞からペプチドを取り除く方法を研究している。",
+          "リンパ球を注射すればガンが治る。"
+        ],
+        "correctIndex": 0,
+        "explanation": "<strong>Đáp án 1 đúng:</strong> Đoạn 1 nêu rõ ưu điểm của vắc-xin ung thư so với phẫu thuật/xạ trị/hóa trị: không cần nhập viện, không tác dụng phụ, <strong>không gây gánh nặng cho cơ thể</strong>."
+      },
+      {
+        "q": "問2 ガンワクチンの研究の問題点は何か。",
+        "q_vi": "Câu 2: Vấn đề của việc nghiên cứu vắc-xin ung thư là gì?",
+        "options": [
+          "まだ2割の人しかガンが小さくならないこと",
+          "種類や人種によって違うワクチンが必要なこと",
+          "ガンの研究がアメリカで一番進んでいること",
+          "ばくだいなお金を使ってもまだ成功しないこと"
+        ],
+        "correctIndex": 1,
+        "explanation": "<strong>Đáp án 2 đúng:</strong> Đoạn 3 chỉ ra 2 rào cản lớn: (1) tùy vị trí ung thư mà hình dạng peptide khác nhau (<strong>種類</strong>), và (2) vắc-xin nước ngoài có thể không hiệu quả với người châu Á (<strong>人種</strong>)."
+      },
+      {
+        "q": "問3 ガンワクチン開発に対する著者の意見はどれか。",
+        "q_vi": "Câu 3: Ý kiến của tác giả đối với việc phát triển vắc-xin ung thư là gì?",
+        "options": [
+          "早く日本人だけに効くワクチンを作るべきだ。",
+          "アメリカで開発されたワクチンを利用するべきだ。",
+          "日本でもワクチン開発の費用を市民が集めるべきだ。",
+          "国がワクチン研究用の費用をもっと出すべきだ。"
+        ],
+        "correctIndex": 3,
+        "explanation": "<strong>Đáp án 4 đúng:</strong> Đoạn 3 khẳng định trực tiếp: <strong>「国には研究のための費用をもっと負担してもらいたい。」</strong> (Nhà nước nên chi trả thêm chi phí cho việc nghiên cứu vắc-xin)."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "増加の一途をたどる",
+        "hira": "ぞうかのいっとをたどる",
+        "hv": "TĂNG GIA NHẤT ĐỒ",
+        "meaning": "liên tục gia tăng không ngừng"
+      },
+      {
+        "word": "副作用",
+        "hira": "ふくさよう",
+        "hv": "PHÓ TÁC DỤNG",
+        "meaning": "tác dụng phụ"
+      },
+      {
+        "word": "異物",
+        "hira": "いぶつ",
+        "hv": "DỊ VẬT",
+        "meaning": "vật lạ, dị vật"
+      },
+      {
+        "word": "認識する",
+        "hira": "にんしきする",
+        "hv": "NHẬN THỨC",
+        "meaning": "nhận diện, nhận thức"
+      },
+      {
+        "word": "ばくだいな",
+        "hira": "ばくだいな",
+        "hv": "MẠC ĐẠI",
+        "meaning": "khổng lồ, cực lớn"
+      },
+      {
+        "word": "削減",
+        "hira": "さくげん",
+        "hv": "TƯỚC GIẢM",
+        "meaning": "cắt giảm"
+      }
+    ]
+  }
+];
+    let currentIdx = 0;
+    let fontSize = 17.5;
+    let showTrans = false;
+    let showExp = false;
+    let showVocab = false;
+    let selectedMap = {};
+    let isFinished = false;
+
+    function createPetals() {
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const s = Math.random() * 10 + 8;
+        p.style.width = s + 'px';
+        p.style.height = (s * 0.72) + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        document.body.appendChild(p);
+      }
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.max(14, Math.min(25, fontSize + delta));
+      document.documentElement.style.setProperty('--reading-size', fontSize + 'px');
+    }
+
+    function selectExercise(idx) {
+      isFinished = false; currentIdx = idx; showTrans = false; showExp = false; showVocab = false; render();
+    }
+
+    function goStep(dir) {
+      if (isFinished && dir === -1) { selectExercise(data.length - 1); return; }
+      const next = currentIdx + dir;
+      if (next >= 0 && next < data.length) { selectExercise(next); }
+      else if (next === data.length && dir === 1) { showFinishScreen(); }
+    }
+
+    function showFinishScreen() {
+      isFinished = true;
+      let totalQ = 0; let correctCount = 0;
+      data.forEach((p, pIdx) => {
+        p.questions.forEach((q, qIdx) => {
+          totalQ++;
+          if (selectedMap[`${pIdx}-${qIdx}`] === q.correctIndex) correctCount++;
+        });
+      });
+      const percent = Math.round((correctCount / totalQ) * 100);
+      document.getElementById('finalScoreText').textContent = `Kết quả: ${correctCount} / ${totalQ} câu đúng (${percent}%)`;
+      document.getElementById('lessonContent').classList.add('hidden');
+      document.getElementById('finishScreen').classList.add('show');
+      document.getElementById('prevBtn').disabled = false;
+      document.getElementById('prevBtn').textContent = '← Xem lại bài cuối';
+      document.getElementById('nextBtn').style.display = 'none';
+      renderTabs();
+    }
+
+    function restartAll() { selectedMap = {}; selectExercise(0); }
+
+    function resetCurrent() {
+      data[currentIdx].questions.forEach((_, qIdx) => { delete selectedMap[`${currentIdx}-${qIdx}`]; });
+      showTrans = false; showExp = false; showVocab = false; render();
+    }
+
+    function pickOption(qIdx, optIdx) { selectedMap[`${currentIdx}-${qIdx}`] = optIdx; render(); }
+
+    function togglePanel(type) {
+      if (type === 'trans') showTrans = !showTrans;
+      if (type === 'exp') showExp = !showExp;
+      if (type === 'vocab') showVocab = !showVocab;
+      render();
+    }
+
+    function renderTabs() {
+      document.getElementById('navTabs').innerHTML = data.map((item, idx) => `
+        <button class="tab-btn ${(!isFinished && idx === currentIdx) ? 'active' : ''}" onclick="selectExercise(${idx})">
+          ${item.title}
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      renderTabs();
+      const item = data[currentIdx];
+
+      const paragraphsHtml = item.paragraphs.map(p => `
+        <div class="paragraph-block">
+          <div class="jp-text">${p.jp}</div>
+          <div class="vi-trans ${showTrans ? 'show' : ''}"><strong>Dịch:</strong> ${p.vi}</div>
+        </div>
+      `).join('');
+
+      const notesHtml = item.notes && item.notes.length
+        ? `<div class="notes-box">${item.notes.map(n => `<div>${n}</div>`).join('')}</div>`
+        : '';
+
+      const questionsHtml = item.questions.map((qObj, qIdx) => {
+        const key = `${currentIdx}-${qIdx}`;
+        const chosen = selectedMap[key];
+        const answered = chosen !== undefined;
+        const optsHtml = qObj.options.map((opt, optIdx) => {
+          let cls = 'opt-btn';
+          if (answered) {
+            if (optIdx === qObj.correctIndex) cls += ' correct';
+            else if (optIdx === chosen) cls += ' wrong';
+          }
+          return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${qIdx}, ${optIdx})"><span class="opt-num">${optIdx + 1}</span><span>${opt}</span></button>`;
+        }).join('');
+        return `
+          <div class="question-card">
+            <div class="q-title">${qObj.q}</div>
+            <div class="q-vi ${showTrans ? 'show' : ''}">${qObj.q_vi}</div>
+            <div class="options-grid">${optsHtml}</div>
+            <div class="q-exp-box ${showExp ? 'show' : ''}"><strong>💡 Giải thích (Đáp án ${qObj.correctIndex + 1}):</strong> ${qObj.explanation}</div>
+          </div>
+        `;
+      }).join('');
+
+      const vocabRows = item.vocab.map(v => `
+        <tr><td><strong>${v.word}</strong></td><td>${v.hira}</td><td>${v.hv ? `<span class="hv-tag">${v.hv}</span>` : '—'}</td><td>${v.meaning}</td></tr>
+      `).join('');
+
+      document.getElementById('lessonContent').innerHTML = `
+        <div class="intro-box">
+          <strong>${item.intro}</strong>
+          <div class="vi-trans ${showTrans ? 'show' : ''}" style="margin-top:6px;">${item.intro_vi}</div>
+        </div>
+        <div class="passage-card">
+          <div class="passage-meta">
+            <span class="badge">${item.docType} • ${item.title}</span>
+            <span class="source-text">${item.source}</span>
+          </div>
+          ${paragraphsHtml}
+          ${notesHtml}
+        </div>
+        <div class="action-row">
+          <button class="toggle-btn ${showTrans ? 'active' : ''}" onclick="togglePanel('trans')">🇻🇳 ${showTrans ? 'Ẩn dịch tiếng Việt' : 'Hiện dịch tiếng Việt'}</button>
+          <button class="toggle-btn ${showExp ? 'active' : ''}" onclick="togglePanel('exp')">💡 ${showExp ? 'Ẩn giải thích đáp án' : 'Xem giải thích đáp án'}</button>
+          <button class="toggle-btn ${showVocab ? 'active' : ''}" onclick="togglePanel('vocab')">📚 ${showVocab ? 'Ẩn từ vựng mới' : 'Tra từ vựng mới'}</button>
+        </div>
+        ${questionsHtml}
+        <div class="panel ${showVocab ? 'show' : ''}">
+          <div class="panel-title">📚 Từ vựng mới cần lưu ý</div>
+          <table class="vocab-table">
+            <thead><tr><th>Từ vựng</th><th>Cách đọc</th><th>Hán Việt</th><th>Nghĩa tiếng Việt</th></tr></thead>
+            <tbody>${vocabRows}</tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('lessonContent').classList.remove('hidden');
+      document.getElementById('finishScreen').classList.remove('show');
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('prevBtn').textContent = '← Bài trước';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.style.display = 'inline-block';
+      nextBtn.disabled = false;
+      nextBtn.textContent = currentIdx === data.length - 1 ? 'Hoàn thành & xem kết quả 🎉' : 'Bài tiếp theo →';
+    }
+
+    createPetals();
+    render();
+  </script>
+</body>
+</html>
